@@ -1,9 +1,6 @@
-FROM hyperized/scratch:latest AS trigger
-# Used to trigger Docker hubs auto build, which it wont do on the official images
-
 FROM alpine:3.24 AS builder
 
-ARG build_tag=pgbouncer_1_26_0
+ARG build_tag=pgbouncer_1_26_2
 ARG pandoc_tag=3.11
 
 RUN wget https://github.com/jgm/pandoc/releases/download/${pandoc_tag}/pandoc-${pandoc_tag}-linux-amd64.tar.gz
