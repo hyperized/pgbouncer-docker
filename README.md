@@ -51,6 +51,13 @@ Type "help" for help.
 pgbouncer=# SHOW STATS;
 ```
 
+## Releasing
+
+Bump `build_tag`, `pandoc_tag` and the Alpine version in the `Dockerfile` in one commit titled `PgBouncer vX.Y.Z` on `master`.
+Tag that commit `vX.Y.Z` and push the tag, then create a GitHub release with the same name.
+The `Release` workflow builds the image for linux/amd64, smoke tests it and pushes `hyperized/pgbouncer:vX.Y.Z` and `latest` to Docker Hub.
+It needs the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` and fails before building if either is missing.
+
 ## Reference
 
 Docker hub: https://hub.docker.com/r/hyperized/pgbouncer

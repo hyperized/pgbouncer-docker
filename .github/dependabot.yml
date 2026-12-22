@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/build-smoke-test]
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']
