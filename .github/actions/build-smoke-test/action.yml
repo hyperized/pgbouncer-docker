@@ -1,9 +1,28 @@
 name: Build and smoke test
 description: Build the image for linux/amd64 into the local daemon and check that it starts.
 
+inputs:
+  expected-tag:
+    description: Git tag that must equal v plus the PgBouncer version in the Dockerfile. Empty skips the check.
+    default: ''
+
 runs:
   using: composite
   steps:
+    - name: Derive version from the Dockerfile
+      id: version
+      shell: bash
+      env:
+        EXPECTED_TAG: ${{ inputs.expected-tag }}
+      run: |
+        version=$(sed -n 's/^ARG build_tag=pgbouncer_//p' Dockerfile | tr _ .)
+        test -n "$version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [ -n "$EXPECTED_TAG" ] && [ "$EXPECTED_TAG" != "v$version" ]; then
+          echo "::error::Tag $EXPECTED_TAG does not match the Dockerfile, which builds PgBouncer $version (expected v$version). Bump build_tag first."
+          exit 1
+        fi
+
     - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
     - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -18,10 +37,9 @@ runs:
 
     - name: Version matches the Dockerfile
       shell: bash
-      run: |
-        want=$(sed -n 's/^ARG build_tag=pgbouncer_//p' Dockerfile | tr _ .)
-        test -n "$want"
-        docker run --rm pgbouncer:test --version | tee /dev/stderr | grep -F "PgBouncer $want"
+      env:
+        WANT: ${{ steps.version.outputs.version }}
+      run: docker run --rm pgbouncer:test --version | tee /dev/stderr | grep -F "PgBouncer $WANT"
 
     - name: Starts with example.ini
       shell: bash
